@@ -1,26 +1,27 @@
 const P = window.PROJECTS, ME = window.PROFILE, app = document.getElementById("app");
 const poster = id => `media/poster/${id}.jpg`, loop = id => `media/loop/${id}.mp4`, film = id => `media/video/${id}.mp4`;
 const more = '<span class="more"><span class="label" data-shuffle>Discover the project</span> <i>→</i></span>';
+const AI = "AI Production", tag = p => p.ai ? `${p.cat} · ${AI}` : p.cat;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 document.getElementById("contact").innerHTML = `<h2><a href="mailto:${ME.email}">${ME.email}</a></h2>
-<nav class="links">${ME.links.map(([n,u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</nav>
+${ME.links.length ? `<nav class="links">${ME.links.map(([n,u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</nav>` : ""}
 <p class="spread">Let's make it move</p>
 <small>© ${new Date().getFullYear()} ${ME.name} · ${ME.city}. Brands and campaign materials belong to their respective owners.</small>`;
 
 const pages = {
   index() {
     const hero = P.filter(p => p.featured);
-    const cats = ["All", ...new Set(P.map(p => p.cat))];
+    const cats = ["All", ...new Set(P.map(p => p.cat)), ...(P.some(p => p.ai) ? [AI] : [])];
     app.innerHTML = `<section class="hero">
       ${hero.map(p => `<a class="slide" href="project.html?id=${p.id}">
         <video muted playsinline preload="none" poster="${poster(p.videos[0][0])}" src="${film(p.videos[0][0])}"></video>
-        <div class="text"><div class="kicker">${p.cat}</div><h2>${p.brand} – ${p.title}</h2><p>${p.summary}</p>${more}</div></a>`).join("")}
+        <div class="text"><div class="kicker">${tag(p)}</div><h2>${p.brand} – ${p.title}</h2><p>${p.summary}</p>${more}</div></a>`).join("")}
       <div class="thumbs">${hero.map(p => `<button aria-label="${p.brand} ${p.title}"><img src="${poster(p.videos[0][0])}" alt=""><span class="fill"><img src="${poster(p.videos[0][0])}" alt=""></span></button>`).join("")}</div>
       <div class="controls"><button class="sound" aria-pressed="false">Sound off</button><button class="pause">Pause</button></div></section>
     <section class="wrap"><div class="grid">
-      ${P.map(p => `<a class="card" data-cat="${p.cat}" href="project.html?id=${p.id}">
-        <div class="shot"><img loading="lazy" src="${poster(p.videos[0][0])}" alt="${p.brand} ${p.title}"><video muted loop playsinline preload="none" data-src="${loop(p.videos[0][0])}"></video></div>
+      ${P.map(p => `<a class="card" data-cat="${p.cat}" data-ai="${!!p.ai}" href="project.html?id=${p.id}">
+        <div class="shot"><img loading="lazy" src="${poster(p.videos[0][0])}" alt="${p.brand} ${p.title}"><video muted loop playsinline preload="none" data-src="${loop(p.videos[0][0])}"></video>${p.ai ? `<b class="badge">${AI}</b>` : ""}</div>
         <h3>${p.brand} – ${p.title}</h3><p>${p.summary}</p>${more}</a>`).join("")}
     </div><div class="tabs">${cats.map((c,i) => `<button class="${i ? "" : "on"}">${c}</button>`).join("")}</div></section>`;
 
@@ -64,7 +65,7 @@ const pages = {
     });
     app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
       app.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-      app.querySelectorAll(".card").forEach(c => c.hidden = b.textContent !== "All" && c.dataset.cat !== b.textContent);
+      app.querySelectorAll(".card").forEach(c => c.hidden = b.textContent !== "All" && (b.textContent === AI ? c.dataset.ai !== "true" : c.dataset.cat !== b.textContent));
       if (window.gsap && !calm) gsap.fromTo(app.querySelectorAll(".card:not([hidden])"), {y:30, autoAlpha:0}, {y:0, autoAlpha:1, stagger:.05, duration:.5, ease:"power2.out", overwrite:true});
       window.ScrollTrigger && ScrollTrigger.refresh();
     });
@@ -74,7 +75,7 @@ const pages = {
     const n = Math.max(0, P.findIndex(p => p.id === new URLSearchParams(location.search).get("id")));
     const p = P[n], prev = P[(n - 1 + P.length) % P.length], next = P[(n + 1) % P.length];
     document.title = `${p.brand} – ${p.title} — ${ME.name} Portfolio`;
-    app.innerHTML = `<section class="wrap"><div class="head"><div class="kicker">${p.cat}</div><h1>${p.brand} – ${p.title}</h1><p>${p.summary}</p></div>
+    app.innerHTML = `<section class="wrap"><div class="head"><div class="kicker">${tag(p)}</div><h1>${p.brand} – ${p.title}</h1><p>${p.summary}</p></div>
       <div class="films">${p.videos.map(([id,label]) => `<figure><video controls playsinline preload="none" poster="${poster(id)}" src="${film(id)}"></video><h3>${label}</h3></figure>`).join("")}</div>
       <div class="pager"><a href="project.html?id=${prev.id}">← ${prev.brand} ${prev.title}</a><a href="project.html?id=${next.id}">${next.brand} ${next.title} →</a></div></section>`;
     const vids = [...app.querySelectorAll("video")];
