@@ -15,3 +15,6 @@ Buka http://localhost:5500
 - Video: `media/video` (film), `media/loop` (preview 6 detik), `media/poster` (thumbnail), nama file sama
 
 Repo ini berisi materi klien. Cek izin tayang sebelum dibuat publik.
+
+## Motion & interaksi
+Menu fullscreen, slider hero dengan progres dan suara, swipe di HP, teks acak saat hover, judul merenggang saat scroll, reveal, dan transisi fade. Semua di `assets/app.js` + `assets/style.css`.

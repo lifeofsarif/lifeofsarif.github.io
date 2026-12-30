@@ -1,10 +1,11 @@
 const P = window.PROJECTS, ME = window.PROFILE, app = document.getElementById("app");
 const poster = id => `media/poster/${id}.jpg`, loop = id => `media/loop/${id}.mp4`, film = id => `media/video/${id}.mp4`;
-const more = '<span class="more">Discover the project <i>→</i></span>';
+const more = '<span class="more"><span class="label" data-shuffle>Discover the project</span> <i>→</i></span>';
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 document.getElementById("contact").innerHTML = `<h2><a href="mailto:${ME.email}">${ME.email}</a></h2>
-<nav>${ME.links.map(([n,u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</nav>
+<nav class="links">${ME.links.map(([n,u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</nav>
+<p class="spread">Let's make it move</p>
 <small>© ${new Date().getFullYear()} ${ME.name} · ${ME.city}. Brands and campaign materials belong to their respective owners.</small>`;
 
 const pages = {
@@ -13,29 +14,48 @@ const pages = {
     const cats = ["All", ...new Set(P.map(p => p.cat))];
     app.innerHTML = `<section class="hero">
       ${hero.map(p => `<a class="slide" href="project.html?id=${p.id}">
-        <video muted loop playsinline preload="none" poster="${poster(p.videos[0][0])}" src="${loop(p.videos[0][0])}"></video>
+        <video muted playsinline preload="none" poster="${poster(p.videos[0][0])}" src="${film(p.videos[0][0])}"></video>
         <div class="text"><div class="kicker">${p.cat}</div><h2>${p.brand} – ${p.title}</h2><p>${p.summary}</p>${more}</div></a>`).join("")}
-      <div class="thumbs">${hero.map(p => `<button aria-label="${p.brand} ${p.title}"><img src="${poster(p.videos[0][0])}" alt=""></button>`).join("")}</div>
-      <button class="pause">Pause</button></section>
+      <div class="thumbs">${hero.map(p => `<button aria-label="${p.brand} ${p.title}"><img src="${poster(p.videos[0][0])}" alt=""><span class="fill"><img src="${poster(p.videos[0][0])}" alt=""></span></button>`).join("")}</div>
+      <div class="controls"><button class="sound" aria-pressed="false">Sound off</button><button class="pause">Pause</button></div></section>
     <section class="wrap"><div class="grid">
       ${P.map(p => `<a class="card" data-cat="${p.cat}" href="project.html?id=${p.id}">
         <div class="shot"><img loading="lazy" src="${poster(p.videos[0][0])}" alt="${p.brand} ${p.title}"><video muted loop playsinline preload="none" data-src="${loop(p.videos[0][0])}"></video></div>
         <h3>${p.brand} – ${p.title}</h3><p>${p.summary}</p>${more}</a>`).join("")}
     </div><div class="tabs">${cats.map((c,i) => `<button class="${i ? "" : "on"}">${c}</button>`).join("")}</div></section>`;
 
-    const slides = [...app.querySelectorAll(".slide")], dots = [...app.querySelectorAll(".thumbs button")], btn = app.querySelector(".pause");
-    let i = 0, timer, paused = calm;
+    // Hero: tiap slide tampil maksimal CLIP detik, progresnya mengisi thumbnail.
+    const CLIP = 10;
+    const hs = app.querySelector(".hero"), slides = [...hs.querySelectorAll(".slide")], dots = [...hs.querySelectorAll(".thumbs button")];
+    const btn = hs.querySelector(".pause"), snd = hs.querySelector(".sound"), vids = slides.map(s => s.querySelector("video"));
+    let i = 0, paused = calm, muted = true, visible = true;
+    const sync = () => { vids.forEach((v,k) => { v.muted = muted; k === i && !paused && visible ? v.play().catch(() => {}) : v.pause(); });
+      btn.textContent = paused ? "Play" : "Pause"; snd.textContent = muted ? "Sound off" : "Sound on"; snd.setAttribute("aria-pressed", !muted); };
     const show = n => {
-      i = n; clearInterval(timer);
-      slides.forEach((s,k) => { s.classList.toggle("on", k === n); dots[k].classList.toggle("on", k === n);
-        const v = s.querySelector("video"); k === n && !paused ? v.play().catch(() => {}) : v.pause(); });
-      btn.textContent = paused ? "Play" : "Pause";
-      if (!paused) timer = setInterval(() => show((i + 1) % slides.length), 6000);
-      if (window.gsap && !calm) gsap.from(slides[n].querySelector(".text").children, {y:28, opacity:0, stagger:.08, duration:.7, delay:.15});
+      i = (n + slides.length) % slides.length; vids[i].currentTime = 0;
+      slides.forEach((s,k) => { s.classList.toggle("on", k === i); dots[k].classList.toggle("on", k === i); dots[k].style.setProperty("--p", 0); });
+      sync();
+      if (window.gsap && !calm) {
+        gsap.fromTo(slides[i].querySelectorAll(".text > *"), {y:30, autoAlpha:0}, {y:0, autoAlpha:1, stagger:.08, duration:.8, ease:"power3.out", delay:.15, overwrite:true});
+        gsap.fromTo(vids[i], {scale:1.08}, {scale:1, duration:1.6, ease:"power2.out"});
+      }
+    };
+    const tick = () => {
+      const v = vids[i], end = Math.min(v.duration || CLIP, CLIP), pct = Math.min(100, v.currentTime / end * 100);
+      dots[i].style.setProperty("--p", pct);
+      if (!paused && (pct >= 100 || v.ended)) show(i + 1);
+      requestAnimationFrame(tick);
     };
     dots.forEach((d,n) => d.onclick = () => show(n));
-    btn.onclick = () => { paused = !paused; show(i); };
-    show(0);
+    btn.onclick = () => { paused = !paused; sync(); };
+    snd.onclick = () => { muted = !muted; sync(); };
+    let x0, y0, swiped = false;
+    hs.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; swiped = false; }, {passive:true});
+    hs.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = true; show(i + (dx < 0 ? 1 : -1)); } });
+    hs.addEventListener("click", e => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hs);
+    show(0); tick();
 
     app.querySelectorAll(".card").forEach(c => {
       const v = c.querySelector("video");
@@ -45,6 +65,7 @@ const pages = {
     app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
       app.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
       app.querySelectorAll(".card").forEach(c => c.hidden = b.textContent !== "All" && c.dataset.cat !== b.textContent);
+      if (window.gsap && !calm) gsap.fromTo(app.querySelectorAll(".card:not([hidden])"), {y:30, autoAlpha:0}, {y:0, autoAlpha:1, stagger:.05, duration:.5, ease:"power2.out", overwrite:true});
       window.ScrollTrigger && ScrollTrigger.refresh();
     });
   },
@@ -74,8 +95,59 @@ const pages = {
 };
 pages[document.body.dataset.page]();
 
-if (window.gsap && window.ScrollTrigger && !calm) {
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.utils.toArray(".card,.films figure,.row").forEach(el =>
-    gsap.from(el, {y:40, opacity:0, duration:.8, ease:"power2.out", scrollTrigger:{trigger:el, start:"top 92%", once:true}}));
+const G = window.gsap;
+
+// Menu fullscreen dengan link masuk secara 3D
+const menu = document.getElementById("menu"), mbtn = document.querySelector(".menu-btn"), mlabel = mbtn.querySelector(".label");
+const links = [...menu.querySelectorAll("a")];
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const scramble = (el, text) => {
+  if (calm) return el.textContent = text;
+  clearInterval(el._t); let f = 0;
+  el._t = setInterval(() => { f++; el.textContent = [...text].map((c,k) => f > 3 + k * 2 ? c : ABC[Math.random() * 26 | 0]).join("");
+    if (f > 3 + text.length * 2) clearInterval(el._t); }, 35);
+};
+const setMenu = open => {
+  menu.classList.toggle("open", open); document.body.classList.toggle("locked", open);
+  mbtn.setAttribute("aria-expanded", open); scramble(mlabel, open ? "CLOSE" : "MENU");
+  if (open && G && !calm) G.fromTo(links, {y:150, z:200, autoAlpha:0}, {y:0, z:0, autoAlpha:1, duration:.628, stagger:.08, ease:"power3.out", overwrite:true});
+};
+mbtn.onclick = () => setMenu(!menu.classList.contains("open"));
+mbtn.onmouseenter = () => scramble(mlabel, menu.classList.contains("open") ? "CLOSE" : "MENU");
+links.forEach(a => a.addEventListener("click", () => setMenu(false)));
+addEventListener("keydown", e => e.key === "Escape" && setMenu(false));
+
+// Huruf tombol diacak lalu kembali saat hover
+document.querySelectorAll("[data-shuffle]").forEach(el => {
+  const text = el.textContent, host = el.closest("a") || el;
+  host.addEventListener("mouseenter", () => scramble(el, text));
+});
+
+// Transisi fade antar halaman
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
+  const u = new URL(a.href, location.href);
+  if (u.protocol !== location.protocol || u.host !== location.host || (u.pathname === location.pathname && u.search === location.search)) return;
+  e.preventDefault(); document.body.classList.add("leaving"); setTimeout(() => location.href = a.href, 300);
+});
+addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+
+if (G && window.ScrollTrigger && !calm) {
+  G.registerPlugin(ScrollTrigger);
+  G.set(".card,.films figure,.row", {autoAlpha:0, y:40});
+  ScrollTrigger.batch(".card,.films figure,.row", {once:true, start:"top 92%",
+    onEnter: els => G.to(els, {autoAlpha:1, y:0, stagger:.05, duration:.5, ease:"power2.out", overwrite:true})});
+
+  // Judul besar: kata-katanya merenggang dari tengah ke selebar layar mengikuti scroll
+  if (window.SplitText && window.Flip) {
+    G.registerPlugin(SplitText, Flip);
+    document.fonts.ready.then(() => document.querySelectorAll(".spread").forEach(el => {
+      const words = new SplitText(el, {type:"words", wordsClass:"word"}).words;
+      el.classList.add("split");
+      const state = Flip.getState(words);
+      el.classList.add("justified");
+      Flip.from(state, {ease:"none", scrollTrigger:{trigger:el, start:"top 100%", end:"top 65%", scrub:true}});
+    }));
+  }
 }

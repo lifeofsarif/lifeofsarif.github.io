@@ -52,3 +52,66 @@ footer nav{justify-content:center}
 footer small{display:block;margin-top:40px;color:#666}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:760px){.grid,.about{grid-template-columns:1fr}.thumbs{top:auto;bottom:24px;translate:0;left:20px;right:auto;grid-auto-flow:column}.thumbs button{width:52px;height:32px}.slide .text{right:20px}.slide p{display:none}.logo{font-size:19px}nav{gap:14px}}
+
+/* menu */
+.menu-btn{display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;font:400 13px Archivo,system-ui,sans-serif;cursor:pointer;min-height:44px}
+.menu-btn .label{min-width:5.2em;text-align:right}
+.menu-btn i{position:relative;width:32px;height:10px}
+.menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;width:100%;height:2px;background:#fff;top:0;transition:.4s cubic-bezier(.785,.135,.15,.86)}
+.menu-btn i::after{top:8px}
+.menu-btn[aria-expanded="true"] i::before{top:4px;rotate:45deg}
+.menu-btn[aria-expanded="true"] i::after{top:4px;rotate:-45deg}
+.menu{position:fixed;inset:0;z-index:9;background:#000f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;perspective:800px;transform-style:preserve-3d;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .6s cubic-bezier(.785,.135,.15,.86),visibility .6s}
+.menu.open{clip-path:inset(0);visibility:visible}
+.menu a{font-stretch:125%;font-weight:600;text-transform:uppercase;font-size:clamp(32px,8vw,80px);color:#fff;transition:opacity .3s}
+.menu:has(a:hover) a:not(:hover){opacity:.5}
+body.locked{overflow:hidden}
+.top{z-index:10}
+
+/* hero progress & kontrol */
+.thumbs button{position:relative;overflow:hidden;padding:0;--p:0}
+.thumbs .fill{position:absolute;inset:0;overflow:hidden;translate:calc((100 - var(--p)) * -1%) 0}
+.thumbs .fill img{translate:calc((100 - var(--p)) * 1%) 0}
+.thumbs button:not(.on) .fill{display:none}
+.thumbs button.on{opacity:1}
+.thumbs button.on>img{opacity:.35}
+.thumbs button.on::after{content:"";position:absolute;inset:0;border-left:2px solid #fff}
+.thumbs button{border:0}
+.controls{position:absolute;z-index:2;right:24px;bottom:24px;display:flex;gap:8px}
+.controls .pause,.controls .sound{position:static;background:#0006;border:1px solid #fff6;color:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-size:12px;cursor:pointer}
+
+/* hover */
+.shot img,.shot video{transition:opacity .4s,scale .5s cubic-bezier(.785,.135,.15,.86)}
+.card:hover .shot>*{scale:1.1}
+.more{transition:color .3s cubic-bezier(.785,.135,.15,.86)}
+a:hover .more{color:#868686}
+.more .label{display:inline-block;min-width:10.4em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* judul merenggang */
+.spread{font-stretch:125%;font-weight:600;text-transform:uppercase;color:#fff;font-size:clamp(26px,6vw,88px);line-height:1.1;margin:72px 0 0;text-align:center}
+.spread.split{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .275em}
+.spread.justified{justify-content:space-between}
+
+/* transisi halaman */
+main,footer{animation:in .3s ease backwards;transition:opacity .3s}
+body.leaving main,body.leaving footer{opacity:0}
+@keyframes in{from{opacity:0}}
+
+/* mobile & tablet */
+html,body{overflow-x:clip}
+@media(max-width:1024px){.grid{gap:48px 24px}.about{gap:32px}}
+@media(max-width:760px){
+ .wrap{padding-top:64px;padding-bottom:64px}
+ .head{padding-top:48px}
+ .about{padding-top:110px}
+ .controls{right:16px;bottom:76px}
+ .thumbs{bottom:20px}
+ .slide .text{bottom:136px}
+ .thumbs button{width:56px;height:36px}
+ .tabs{bottom:12px}
+ .tabs button{padding:10px 14px}
+ .pager{flex-direction:column}
+ .pager a:last-child{text-align:right}
+}
+@media(hover:none){.card:hover .shot>*{scale:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
