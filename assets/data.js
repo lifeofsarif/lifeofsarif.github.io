@@ -1,0 +1,45 @@
+// Edit daftar projek di sini. Urutan array = urutan tampil.
+// video id = nama file di media/video, media/poster, media/loop.
+window.PROFILE = {
+  name: "Muhammad Sarif", role: "Art Director", city: "South Jakarta, Indonesia",
+  email: "emsarifu@gmail.com",
+  links: [["LinkedIn","https://linkedin.com/in/lifeofsarif"],["Instagram","https://instagram.com/antths._"]]
+};
+window.PROJECTS = [
+ {id:"xpeng", cat:"Automotive", brand:"XPENG", title:"Indonesia Films", featured:true,
+  summary:"Launch and owner films for XPENG in Indonesia, from the Tech Day stage to real drivers on Jakarta roads.",
+  videos:[["xpeng-techday","Tech Day"],["xpeng-gentlewoman","GentleWoman"],["xpeng-milestone","A Milestone"],["xpeng-geekout","Geek Out"]]},
+ {id:"mini-play-again", cat:"Automotive", brand:"MINI", title:"Play Again", featured:true,
+  summary:"A lifestyle film for MINI about staying grown-up, but only ish.",
+  videos:[["mini-play-again","Play Again"]]},
+ {id:"vuse", cat:"Nicotine 18+", brand:"VUSE", title:"#BebaskanHebatmu", featured:true,
+  summary:"A music-led campaign built around studio sessions, performance and neon type. For adults 18+; contains nicotine.",
+  videos:[["vuse-hebatmu","#BebaskanHebatmu"],["vuse-ariel","Ariel: Behind the Music"],["vuse-danilla","Danilla"]]},
+ {id:"mini-collections", cat:"Automotive", brand:"MINI", title:"Surfside & Unbound", featured:true,
+  summary:"Two limited collections, two worlds: a sunlit beach set for Surfside and low-key water and gold light for Unbound.",
+  videos:[["mini-unbound","Unbound Collection"],["mini-surfside","Surfside Collection"]]},
+ {id:"stella", cat:"FMCG", brand:"Stella", title:"Sentuhan Akhir", featured:true,
+  summary:"A product film system for Stella Air Freshener that treats fragrance as the finishing touch of a home or car.",
+  videos:[["stella-mix","Mix Format"],["stella-matic","Matic"],["stella-hangflip","Hang n Flip"],["stella-rajaampat","Raja Ampat Lagoon"],["stella-reed1","Reed Diffuser I"],["stella-reed2","Reed Diffuser II"],["stella-electric","Electric"]]},
+ {id:"gwm-jolion", cat:"Automotive", brand:"GWM", title:"Start With Haval Jolion",
+  summary:"Launch communication for the Haval Jolion: a studio film plus a vertical programmatic cut.",
+  videos:[["gwm-start","Start With Jolion"],["gwm-programmatic","Programmatic Cut"]]},
+ {id:"alva-one", cat:"Automotive", brand:"ALVA", title:"ALVA ONE",
+  summary:"Cinematic films for the ALVA ONE electric scooter under the line Change the Game.",
+  videos:[["alva-performance","Performance"],["alva-build","Build Change"]]},
+ {id:"mini-blown-away", cat:"Automotive", brand:"MINI", title:"Blown Away",
+  summary:"An open-top activation that takes the MINI John Cooper Works Cabrio onto the street.",
+  videos:[["mini-blown-away","Blown Away"]]},
+ {id:"mini-kindness", cat:"Automotive", brand:"MINI", title:"Driving Kindness",
+  summary:"A Ramadan programme that turns test-drive distance into food packages for Iftar and Sahoor.",
+  videos:[["mini-kindness","Driving Kindness"]]},
+ {id:"mini-passion", cat:"Automotive", brand:"MINI", title:"Passion Explorer",
+  summary:"A craft-focused film following hands, looms and colour.",
+  videos:[["mini-passion","Passion Explorer"]]},
+ {id:"mini-story", cat:"Automotive", brand:"MINI", title:"MINI Story",
+  summary:"Owners tell the stories behind their own MINIs.",
+  videos:[["mini-story","MINI Story"]]},
+ {id:"godrej", cat:"FMCG", brand:"Godrej", title:"Social & AI Films",
+  summary:"Vertical social films, including an AI-generated cast of cats and a creator-led product demo.",
+  videos:[["godrej-biosol","Biosol"],["godrej-nyu","NYU"]]}
+];
