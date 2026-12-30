@@ -36,8 +36,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # browser meminta banyak file sekaligus; antrean default (5) terlalu kecil
+
 if __name__ == "__main__":
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 5500), functools.partial(Handler, directory=ROOT))
+    server = Server(("127.0.0.1", 5500), functools.partial(Handler, directory=ROOT))
     url = "http://localhost:5500"
     print(f"Preview jalan di {url} (Ctrl+C untuk berhenti)")
     threading.Timer(0.8, webbrowser.open, [url]).start()
