@@ -73,7 +73,7 @@ const pages = {
   project() {
     const n = Math.max(0, P.findIndex(p => p.id === new URLSearchParams(location.search).get("id")));
     const p = P[n], prev = P[(n - 1 + P.length) % P.length], next = P[(n + 1) % P.length];
-    document.title = `${p.brand} – ${p.title} — ${ME.name}`;
+    document.title = `${p.brand} – ${p.title} — ${ME.name} Portfolio`;
     app.innerHTML = `<section class="wrap"><div class="head"><div class="kicker">${p.cat}</div><h1>${p.brand} – ${p.title}</h1><p>${p.summary}</p></div>
       <div class="films">${p.videos.map(([id,label]) => `<figure><video controls playsinline preload="none" poster="${poster(id)}" src="${film(id)}"></video><h3>${label}</h3></figure>`).join("")}</div>
       <div class="pager"><a href="project.html?id=${prev.id}">← ${prev.brand} ${prev.title}</a><a href="project.html?id=${next.id}">${next.brand} ${next.title} →</a></div></section>`;

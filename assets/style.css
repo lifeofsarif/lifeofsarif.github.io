@@ -115,3 +115,5 @@ html,body{overflow-x:clip}
 }
 @media(hover:none){.card:hover .shot>*{scale:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:400px){.logo{font-size:15px}.top{padding-left:16px;padding-right:16px}}

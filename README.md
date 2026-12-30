@@ -1,13 +1,14 @@
-# Portfolio — Muhammad Sarif, Art Director
+# Muhammad Sarif Portfolio
 
 Website statis (HTML, CSS, JavaScript + GSAP). Tanpa build step.
 
 ## Jalankan di VS Code
 Buka folder ini, lalu pakai ekstensi **Live Server**, atau di Terminal:
 
-    python3 -m http.server 5500
+    python3 serve.py
 
-Buka http://localhost:5500
+Atau dobel-klik `Preview.command` di Finder.
+
 
 ## Edit konten
 - Projek, deskripsi, urutan: `assets/data.js`
